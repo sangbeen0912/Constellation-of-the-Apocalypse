@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종말의 성좌</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 14px; background: #111521; color: #f2eadc; font: 16px/1.45 system-ui, sans-serif; }
+    main { width: min(100%, 960px); }
+    .player { position: relative; background: #161b2a; }
+    canvas { display: block; width: 100%; aspect-ratio: 8 / 5; outline: none; }
+    #unity-loading-bar { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: #161b2a; }
+    #unity-loading-bar[hidden] { display: none; }
+    progress { width: min(50vw, 340px); }
+    footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; }
+    button { border: 1px solid #788093; color: inherit; background: #222a3b; font: inherit; padding: 5px 13px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #error:empty { display: none; }
+    #error { color: #f8b2a6; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="player">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="종말의 성좌 게임"></canvas>
+      <div id="unity-loading-bar" role="status">
+        <p>게임을 불러오는 중입니다</p>
+        <progress max="1" value="0" aria-label="게임 로딩"></progress>
+      </div>
+    </div>
+    <footer><span>종말의 성좌</span><button type="button" id="fullscreen" disabled>전체 화면</button></footer>
+    <p id="error" role="alert"></p>
+  </main>
+  <script src="Build/Site.loader.js"></script>
+  <script>
+    const canvas = document.querySelector('#unity-canvas');
+    const loading = document.querySelector('#unity-loading-bar');
+    const fullscreen = document.querySelector('#fullscreen');
+    const showError = message => {
+      document.querySelector('#error').textContent = '게임을 불러오지 못했습니다. ' + message;
+      loading.hidden = true;
+    };
+    if (typeof createUnityInstance !== 'function') {
+      showError('웹 실행 파일을 다시 불러와 주세요.');
+    } else {
+      createUnityInstance(canvas, {
+        dataUrl: 'Build/Site.data.unityweb',
+        frameworkUrl: 'Build/Site.framework.js.unityweb',
+        codeUrl: 'Build/Site.wasm.unityweb',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: 'Starfall Studio',
+        productName: '종말의 성좌',
+        productVersion: '0.1.0',
+        autoSyncPersistentDataPath: true,
+        showBanner: (message, type) => { if (type === 'error') showError(message); }
+      }, value => { loading.querySelector('progress').value = value; }).then(instance => {
+        loading.hidden = true;
+        fullscreen.disabled = false;
+        fullscreen.onclick = () => instance.SetFullscreen(1);
+      }).catch(showError);
+    }
+  </script>
+</body>
+</html>
