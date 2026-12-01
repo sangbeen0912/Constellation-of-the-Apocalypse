@@ -1,0 +1,24 @@
+{
+  "entrances": [
+    {"id":"sejong","phrase":"침묵하던 백성의 말이 하늘에 닿는다.","emphasis":"문자를 빚는 왕이 당신을 바라봅니다."},
+    {"id":"joan","phrase":"재가 된 전장 위로 깃발 하나가 다시 오른다.","emphasis":"꺼지지 않는 신념이 당신 앞에 섭니다."},
+    {"id":"napoleon","phrase":"멎었던 포성이 별들의 진군으로 되살아난다.","emphasis":"전장을 읽는 황제가 당신을 주시합니다."},
+    {"id":"zhuge","phrase":"아직 오지 않은 바람이 전장의 끝을 가리킨다.","emphasis":"천하를 헤아리는 지략이 당신에게 닿습니다."},
+    {"id":"leonardo","phrase":"미완의 설계도 위에서 별빛이 날개를 펼친다.","emphasis":"끝없는 호기심이 새로운 가능성을 찾습니다."},
+    {"id":"alexander","phrase":"지평선 너머에서 멈추지 않는 발걸음이 들린다.","emphasis":"세상의 끝을 향한 의지가 당신을 찾습니다."},
+    {"id":"tesla","phrase":"고요한 어둠 사이로 푸른 전류가 흐른다.","emphasis":"번개를 꿈꾸는 지성이 당신과 공명합니다."},
+    {"id":"hua","phrase":"꺼져 가던 숨결 곁에 따뜻한 손길이 머문다.","emphasis":"생명을 구하는 의술이 당신을 살핍니다."},
+    {"id":"leonidas","phrase":"무너진 길목에서 마지막 방패가 세워진다.","emphasis":"물러서지 않는 용기가 당신 앞을 지킵니다."},
+    {"id":"musashi","phrase":"짙은 정적을 두 자루의 검이 가른다.","emphasis":"검의 길을 걷는 자가 당신을 마주합니다."},
+    {"id":"curie","phrase":"아무도 보지 못한 빛이 어둠 속에서 깨어난다.","emphasis":"진실을 좇는 탐구가 당신에게 닿습니다."},
+    {"id":"cleopatra","phrase":"모래에 묻힌 왕국의 이름이 다시 불린다.","emphasis":"마지막 여왕의 의지가 당신을 주시합니다."},
+    {"id":"yi","phrase":"검은 바다 위로 꺼지지 않는 불빛이 떠오른다.","emphasis":"열세 척에 실린 결의가 당신 곁에 섭니다."},
+    {"id":"genghis","phrase":"끝없는 초원의 바람이 별들의 경계를 넘는다.","emphasis":"지평선을 달리는 정복자가 당신을 바라봅니다."},
+    {"id":"artemis","crest":"olympus","phrase":"달빛 아래 모든 발자국이 숨을 죽인다.","emphasis":"달 아래의 사냥꾼이 당신을 발견했습니다."},
+    {"id":"heracles","crest":"olympus","phrase":"열두 시련을 견딘 발걸음이 대지를 울린다.","emphasis":"불굴의 영웅이 당신 앞에 나타납니다."},
+    {"id":"arthur","crest":"avalon","phrase":"안개 너머의 호수가 오래된 맹세를 돌려준다.","emphasis":"왕의 검을 든 자가 당신을 맞이합니다."},
+    {"id":"zeus","crest":"olympus","phrase":"하늘이 입을 다물고 황금빛 번개가 길을 연다.","emphasis":"올림포스의 천둥이 당신을 내려다봅니다."},
+    {"id":"hades","crest":"olympus","phrase":"빛이 닿지 않는 문 너머 왕좌가 드러난다.","emphasis":"죽은 자들의 왕이 당신을 부릅니다."},
+    {"id":"yog","crest":"cosmos","phrase":"별들이 있어야 할 자리에 다른 시간이 열린다.","emphasis":"모든 시간과 공간의 문이 당신을 향합니다."}
+  ]
+}

@@ -1,4 +1,5 @@
 {
+  "entrance": { "blackout": 0.35, "crest": 0.8, "phrase": 0.55, "hold": 1.6, "story": 0.7 },
   "initialFood": 220,
   "initialDivinity": 80,
   "initialMedicine": 4,

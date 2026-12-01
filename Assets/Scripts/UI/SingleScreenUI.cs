@@ -10,53 +10,6 @@ namespace Apocalypse
         int codexPage, personnelPage, relicPage, inheritancePage, restorePage;
         string chapelSection = "후원";
         bool healthItem, mentalItem;
-        Texture2D omenTexture;
-        float omenSeconds;
-        CanvasGroup omenWords;
-        RectTransform omenStar;
-        public bool OmenVisible { get { return Game != null && Game.S.phase == Phase.Running &&
-            !string.IsNullOrEmpty(Game.S.scheduledConstellation) && Game.S.omenShownDay != Game.S.day; } }
-
-        bool UpdateOmen()
-        {
-            if (!OmenVisible) return false;
-            omenSeconds += Time.unscaledDeltaTime;
-            if (omenWords != null) omenWords.alpha = Mathf.Clamp01(omenSeconds / .65f);
-            if (omenStar != null) omenStar.localScale = Vector3.one * (1 + .08f * Mathf.Sin(omenSeconds * 2));
-            if (omenSeconds >= 4) CloseOmen();
-            return true;
-        }
-        void CloseOmen()
-        {
-            fieldMain=null;
-            Game.S.omenShownDay = Game.S.day; omenSeconds = 0; clock = 0;
-            ReleaseOmen(); Commit();
-        }
-        void ReleaseOmen()
-        {
-            if (omenTexture == null) return;
-            if (canvas != null) foreach (var i in canvas.GetComponentsInChildren<RawImage>(true))
-                if (i.texture == omenTexture) i.texture = null;
-            Resources.UnloadAsset(omenTexture); omenTexture = null; omenWords = null; omenStar = null;
-        }
-        void RenderOmen(Transform parent)
-        {
-            if (!OmenVisible) { ReleaseOmen(); omenSeconds = 0; return; }
-            if (omenTexture == null) omenTexture = Resources.Load<Texture2D>("Art/Environments/constellation-omen-v1");
-            var screen = Box(parent,"Constellation watching scene",Vector2.zero,Vector2.one,bg);
-            FixedArt(screen,omenTexture,Vector2.zero,Vector2.one);
-            var words = Box(screen,"Omen words",new Vector2(.07f,.12f),new Vector2(.77f,.37f),new Color(.018f,.025f,.035f,.94f));
-            omenWords = words.gameObject.AddComponent<CanvasGroup>(); omenWords.alpha = Mathf.Clamp01(omenSeconds/.65f);
-            Positioned(words,"누군가의 시선",new Vector2(.035f,.68f),new Vector2(.97f,.93f),24,gold);
-            Positioned(words,"한 성좌가 당신을 바라봅니다.",new Vector2(.035f,.25f),new Vector2(.97f,.72f),42,ink);
-            Positioned(words,"별의 시선이 화신체의 발걸음을 따라갑니다.",new Vector2(.035f,.04f),new Vector2(.97f,.28f),23,muted);
-            omenStar = Positioned(screen,"✦",new Vector2(.74f,.66f),new Vector2(.85f,.81f),64,gold).rectTransform;
-            var advance = PrepCard(screen,"Omen continue",new Vector2(.79f,.12f),new Vector2(.95f,.20f));
-            foreach(var button in parent.GetComponentsInChildren<Button>())button.interactable=false;
-            var proceed=MakeButton(advance,"계속 진행",CloseOmen,true,true);
-            proceed.GetComponent<LayoutElement>().preferredHeight=64;
-            if(UnityEngine.EventSystems.EventSystem.current!=null)UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(proceed.gameObject);
-        }
         RectTransform ScreenArea(Transform parent,string name,Vector2 min,Vector2 max)
         { return Box(parent,name,min,max,Color.clear); }
         void PageBar(Transform parent,int page,int count,Action<int> change)

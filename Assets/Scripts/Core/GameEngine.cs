@@ -178,7 +178,7 @@ namespace Apocalypse
             int grade=Rng.Weighted(weights);
             S.scheduledConstellation=Rng.Pick(Content.constellations.Where(c=>c.grade==grade&&!S.permanent.unlocked.Contains(c.id)).ToList()).id;
             S.constellationMeetingHour=Math.Min(Rules.DayHours,S.hours+B.constellationMeetDelay);
-            Log(S.avatar!=null&&S.avatar.personality==Temperament.Cautious?"누군가의 시선이 느껴진다. 한 성좌가 조심스러운 발걸음을 지켜본다.":"한 성좌가 당신과 당신의 화신체를 흥미롭게 바라봅니다.");return true;
+            return true;
         }
 
 

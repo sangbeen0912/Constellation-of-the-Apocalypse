@@ -48,6 +48,7 @@ namespace Apocalypse
         {
             if(fieldMain==null)return;
             var s=Game.S;double remaining=Math.Max(0,Rules.DayHours-s.hours);
+            bool hideEntranceStory=OmenVisible&&!entranceShowingStory;
             RefreshFieldTime(false);
             RefreshRunningHud();
             bool canTravel=s.phase==Phase.Running&&!BattleVisible;
@@ -58,7 +59,7 @@ namespace Apocalypse
             encounterButtonBuffer.Clear();canvas.GetComponentsInChildren(false,encounterButtonBuffer);
             foreach(var button in encounterButtonBuffer)
                 if(!button.transform.IsChildOf(fieldMain))button.interactable=canTravel;
-            string art=s.pending!=null&&!string.IsNullOrEmpty(s.pending.constellationId)?"star:"+s.pending.constellationId:
+            string art=!hideEntranceStory&&s.pending!=null&&!string.IsNullOrEmpty(s.pending.constellationId)?"star:"+s.pending.constellationId:
                 (Game.S.combat!=null?Game.S.combat.scene:s.pending!=null?s.pending.scene:null)=="interior"?"interior":((int)s.exploration.current).ToString();
             if(art!=fieldArtKey)
             {
@@ -73,11 +74,11 @@ namespace Apocalypse
                 }
             }
             if(BattleVisible){RenderBattleScene();RefreshLogRows();return;}
-            string key=s.phase==Phase.Event?s.pending.id:"running";
+            string key=hideEntranceStory?"entrance:"+s.pending.id:s.phase==Phase.Event?s.pending.id:"running";
             if(key!=fieldContentKey)
             {
                 fieldContentKey=key;ClearChildren(fieldPane);
-                if(s.phase==Phase.Event)RenderEncounterChoices();
+                if(s.phase==Phase.Event&&!hideEntranceStory)RenderEncounterChoices();
                 else
                 {
                     var stack=Stack(fieldPane,18);Label(stack,"탐사 진행 중",29,55,gold);

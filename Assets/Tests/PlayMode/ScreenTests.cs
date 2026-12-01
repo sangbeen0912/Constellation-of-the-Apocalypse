@@ -52,7 +52,7 @@ public class ScreenTests
         {
             var definition=app.Game.Content.Find(id);
             app.Game.S.phase=Phase.Event;
-            app.Game.S.pending=new ChoiceEvent{id="art-"+id,constellationId=id,title=definition.title,body=definition.story,choices=new[]{"이야기 확인 · 영구 해금"}};
+            app.Game.S.pending=new ChoiceEvent{id="art-"+id,constellationId=id,entranceSeen=true,title=definition.title,body=definition.story,choices=new[]{"이야기 확인 · 영구 해금"}};
             app.Render();yield return null;Canvas.ForceUpdateCanvases();
             var eventArt=root.GetComponentsInChildren<RawImage>().Single(x=>x.texture==ArtCatalog.Constellation(id));
             AssertWholeImage(eventArt);

@@ -39,6 +39,7 @@ namespace Apocalypse
             {
                 bool transit=Game.IsTransit(Game.S.pending);
                 if(!Game.Resolve(id,choice)||!transit||Game.S.avatar==null||Game.S.phase==Phase.Death||Game.S.phase==Phase.Report)return;
+                if(Game.S.pending!=null&&!string.IsNullOrEmpty(Game.S.pending.constellationId))return;
                 transitWalking=true;walkSeconds=0;
                 string[] lines={"무너진 승강장을 지나 정비 통로로 들어섰다.","물에 잠긴 선로를 피해 좁은 보행로를 따라 걸었다.","낡은 노선도를 비추며 다른 연결 통로를 찾았다."};
                 walkText=choice==1?lines[(Game.S.day+Game.S.exploration.rejected.Count)%lines.Length]:"발견한 표지를 따라 폐선의 연결 통로를 걸었다.";

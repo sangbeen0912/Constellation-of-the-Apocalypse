@@ -14,15 +14,16 @@ public class SingleScreenTests
         string temp=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Watching-"+Guid.NewGuid().ToString("N"));
         var root=new GameObject("Watching test");var app=root.AddComponent<GameApp>();app.saveDirectoryOverride=temp;yield return null;
         app.BeginNew(872);if(app.Game.S.avatar==null)app.Game.Select(app.Game.S.candidates[0].id);var s=app.Game.S;
-        s.phase=Phase.Running;s.scheduledConstellation="sejong";s.constellationMeetingHour=23;s.hours=3;
-        app.Render();yield return null;
-        Assert.IsTrue(app.OmenVisible);Assert.IsNotNull(root.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Constellation watching scene"));
+        s.phase=Phase.Running;s.scheduledConstellation="sejong";s.constellationMeetingHour=23;s.hours=3;s.omenShownDay=s.day;
+        app.Render();yield return null;Assert.IsFalse(app.OmenVisible,"등장 예정일에는 예고하지 않습니다.");
+        Assert.IsTrue(app.Game.EncounterConstellation());app.Render();yield return null;
+        Assert.IsTrue(app.OmenVisible);Assert.IsNotNull(root.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Constellation entrance"));
         Assert.AreEqual(1,root.GetComponentsInChildren<Button>().Count(b=>b.interactable));
-        Assert.AreEqual("계속 진행",root.GetComponentsInChildren<Button>().Single(b=>b.interactable).GetComponentInChildren<Text>().text);
+        Assert.AreEqual("이야기로 넘기기",root.GetComponentsInChildren<Button>().Single(b=>b.interactable).GetComponentInChildren<Text>().text);
         yield return new WaitForSecondsRealtime(.3f);Assert.AreEqual(3,s.hours,"연출은 게임 시간을 소비하지 않습니다.");
-        root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<Text>().text=="계속 진행").onClick.Invoke();
-        Assert.AreEqual(s.day,s.omenShownDay);Assert.IsTrue(app.LoadGame());Assert.IsFalse(app.OmenVisible);
-        app.Game.S.scheduledConstellation=null;app.Game.EndDay();Assert.AreEqual(Phase.Report,app.Game.S.phase);app.Render();yield return null;
+        root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<Text>().text=="이야기로 넘기기").onClick.Invoke();
+        Assert.IsTrue(s.pending.entranceSeen);Assert.IsFalse(s.permanent.unlocked.Contains("sejong"));Assert.IsTrue(app.LoadGame());Assert.IsFalse(app.OmenVisible);
+        app.Game.Resolve(app.Game.S.pending.id,0);app.Game.EndDay();Assert.AreEqual(Phase.Report,app.Game.S.phase);app.Render();yield return null;
         Assert.AreEqual("쉘터",app.ActiveTab);Assert.AreEqual(4,root.GetComponentsInChildren<Button>().Count(b=>b.name.StartsWith("Facility tab ")));
         root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<Text>().text=="다음 날 아침").onClick.Invoke();yield return null;
         Assert.AreEqual(Phase.Morning,app.Game.S.phase);Assert.AreEqual("쉘터",app.ActiveTab);
@@ -77,7 +78,7 @@ public class SingleScreenTests
         foreach(var c in app.Game.Content.constellations)
         {
             app.Codex.Select(c.id,app.Game.S.permanent);app.Navigate("성좌 도감");yield return null;AssertInsideMain(root);
-            app.Game.S.phase=Phase.Event;app.Game.S.pending=new ChoiceEvent{id="fit-"+c.id,constellationId=c.id,title=c.title,body=c.story,choices=new[]{"이야기 확인 · 영구 해금"}};
+            app.Game.S.phase=Phase.Event;app.Game.S.pending=new ChoiceEvent{id="fit-"+c.id,constellationId=c.id,entranceSeen=true,title=c.title,body=c.story,choices=new[]{"이야기 확인 · 영구 해금"}};
             app.Render();yield return null;AssertInsideMain(root);app.Game.S.pending=null;app.Game.S.phase=Phase.Morning;
         }
         app.Game.S.day=2;app.Game.S.activeRift=0;

@@ -79,6 +79,7 @@ namespace Apocalypse
             c.activityEvents=activity.activityEvents;c.relicDefinitions=activity.relicDefinitions;c.rareNpcs=activity.rareNpcs;c.supplies=activity.supplies;
             var residence=JsonUtility.FromJson<Content>(Resources.Load<TextAsset>("residence-divine").text);
             c.activityEvents.AddRange(residence.activityEvents);
+            c.entrances=JsonUtility.FromJson<Content>(Resources.Load<TextAsset>("constellation-entrances").text).entrances;
             return c;
         }
     }

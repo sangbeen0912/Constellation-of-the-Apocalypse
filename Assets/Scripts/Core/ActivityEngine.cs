@@ -5,6 +5,7 @@ namespace Apocalypse
 {
     public sealed partial class GameEngine
     {
+        public bool InteractiveConstellations { get; set; }
         bool pendingCostsUpdated;
         void MigrateCurrentRules()
         {
@@ -83,7 +84,7 @@ namespace Apocalypse
             var c=Content.Find(id);
             S.pending=new ChoiceEvent{id=Id(c.eventId),constellationId=id,title=c.title,body=c.story,choices=new[]{"이야기 확인 · 영구 해금"},tags=new Sin[0]};
             S.phase=Phase.Event;SavePoint();
-            if(S.controlLocked)Resolve(S.pending.id,0);
+            if(S.controlLocked&&!InteractiveConstellations)Resolve(S.pending.id,0);
             return true;
         }
         public List<ActivityEvent> EligibleEvents(Goal location)

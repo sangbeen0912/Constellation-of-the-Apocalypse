@@ -1,5 +1,9 @@
 # 성좌 일러스트 / NPC 초상화 / 환경 아트
 
+## 최신 추가 · 실제 성좌 조우 / 2026-12-01
+
+올림포스·외우주·아발론 문장3종은 `Assets/Resources/Art/Environments/constellation-crests-v1.png`를 사용한다. [현재 제작·프롬프트·해시](../CONSTELLATION_ENTRANCE_2026-12-01.md). 교체되어 쓰이지 않는 `constellation-omen-v1.png`와 meta는 참조 검사 후 삭제했으며, 당시 생성 프롬프트와 출처는 [변경 이력](../CHANGES_2026-10-30.md)에 통합 보존했다. 기존 성좌20명·현재 NPC·적·시설 그림은 유지한다.
+
 ## 최신 추가: 기획자 통합 오더의 희귀 NPC4 / 전승 성유물8
 
 내장 image_gen으로12개를 제작하고 인재 카드/희귀 영입/성유물 사건·보관·복원 역사에 연결했다. NPC256px/성유물128px Point import, 원본 보존, CPU 읽기 복사 없음. [그림12종](planner-order-gallery.html), [프롬프트](planner-order-art-manifest.json), [메타데이터·해시](planner-order-art-metadata.json), [최신 구현 보고](../PLANNER_IMPLEMENTATION_REPORT_2026-10-30.md)를 따른다. 아래20종 성좌/기존 NPC12/환경6개도 계속 사용한다.
@@ -16,7 +20,7 @@
 
 제작 방식은 **내장 image_gen**. [현재 프롬프트·입력 원본·결과 경로](generation-manifest-v3.json), [현재20개 파일의 크기·알파·해시](asset-metadata-v3.json)를 기록했다. 재제작 입력의 원본 생성 파일은 Codex 생성 폴더에 보존되어 있다.
 
-코드/씬/프리팹 참조가 없음을 확인한 옛28개 PNG와 meta, 미사용 PixelArt/PixelGridImage 코드와 meta 총60개/14,834,963바이트를 whitelist로 제거했다. `tools/cleanup-replaced-art.ps1`과 `TestResults/art-cleanup.json`에 검증/목록/해시가 있다. 새 배경 원본이 추가되었으므로 이 삭제 수치를 프로젝트 전체의 순 감소량이라고 표현하지 않는다. 기존 저장/연구 자료/생성 원본은 삭제하지 않았다.
+당시 코드/씬/프리팹 참조가 없음을 확인한 옛28개 PNG와 meta, 미사용 PixelArt/PixelGridImage 코드와 meta 총60개/14,834,963바이트를 whitelist로 제거했다. 이 절은 당시 정리 이력이며 해당 일회용 정리 도구는2026-12-01에 삭제했다. 현재 정리 목록·해시는 `TestResults/cleanup.json`을 따른다. 새 배경 원본이 추가되었으므로 이 삭제 수치를 프로젝트 전체의 순 감소량이라고 표현하지 않는다. 기존 저장/연구 자료/생성 원본은 삭제하지 않았다.
 
 아래는 초기 v2 제작 이력이다. 초기32px fallback과 v2 초상화가 현재도 사용된다는 설명은 아래 당시 기록에 한정한다.
 

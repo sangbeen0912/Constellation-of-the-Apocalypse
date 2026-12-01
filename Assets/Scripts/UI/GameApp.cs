@@ -50,6 +50,7 @@ namespace Apocalypse
             }
             #endif
             Application.targetFrameRate = 60;
+            if(FindFirstObjectByType<AudioListener>()==null)gameObject.AddComponent<AudioListener>();
             var installed=Font.GetOSInstalledFontNames();
             string family=new[]{"맑은 고딕","Malgun Gothic","Noto Sans KR Medium","Noto Sans KR","Arial"}.FirstOrDefault(name=>installed.Any(candidate=>string.Equals(candidate,name,StringComparison.OrdinalIgnoreCase)))??"Arial";
             font=Font.CreateDynamicFontFromOSFont(family,24);
@@ -82,11 +83,11 @@ namespace Apocalypse
         {
             var state = Saves.Read();
             if (state == null) { notice = "불러오기 실패: " + Saves.LastError; Render(); return false; }
-            ClearBattles();transitWalking=choosingExploration=false;Attach(new GameEngine(state, balance, content)); title = false;confirmNew=false; tab = "쉘터"; notice = Saves.LastError; Render(); return true;
+            ReleaseOmen();ClearBattles();transitWalking=choosingExploration=false;Attach(new GameEngine(state, balance, content)); title = false;confirmNew=false; tab = "쉘터"; notice = Saves.LastError; Render(); return true;
         }
         void Attach(GameEngine game)
         {
-            if(Game!=null)Game.Checkpoint-=Save;Game = game; Game.InteractiveCombat=true; Game.Checkpoint += Save; visibleLogs = Game.S.logs.Count; goal = Game.S.goal;
+            if(Game!=null)Game.Checkpoint-=Save;Game = game; Game.InteractiveCombat=true;Game.InteractiveConstellations=true; Game.Checkpoint += Save; visibleLogs = Game.S.logs.Count; goal = Game.S.goal;
         }
         bool saveQueued;
         void Save(){saveQueued=true;}
@@ -244,7 +245,8 @@ namespace Apocalypse
         public void Render()
         {
             if (canvas == null) return;
-            if(!title&&fieldMain!=null&&IsFieldPhase&&!OmenVisible&&omenTexture==null){RefreshEncounter();if(transitWalking)RenderTransitWalk(fieldMain);return;}
+            if(!OmenVisible&&entranceLayer!=null)ReleaseOmen();
+            if(!title&&fieldMain!=null&&IsFieldPhase){RefreshEncounter();RenderOmen(canvas.transform);if(transitWalking)RenderTransitWalk(fieldMain);return;}
             foreach(var scroll in workspaceScrolls)if(scroll!=null)workspaceScrollPositions[scroll.name]=scroll.verticalNormalizedPosition;
             workspaceScrolls.Clear();
             fieldMain=null;fieldContentKey=fieldArtKey=null;

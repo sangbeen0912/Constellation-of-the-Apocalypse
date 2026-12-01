@@ -27,10 +27,17 @@ namespace Apocalypse
             Check(fonts==null||fonts.IsSettled,"Font cache must settle: "+label);
             yield return new WaitForSecondsRealtime(.25f);
             yield return new WaitForEndOfFrame();
+            if(label.StartsWith("entrance-")&&app.OmenVisible)
+            {
+                var skip=Find("이야기로 넘기기");var rect=skip.GetComponent<RectTransform>();
+                Check(rect.rect.width>100&&rect.rect.height>40,"Entrance skip keeps a readable hit area: "+label);
+            }
             if(Environment.GetCommandLineArgs().Contains("-qa-font-diagnostics")){DumpSidebar(label);if(label=="direct-enemy-target"||label=="chapel-supplies")DumpFontTextures(label);}
             var captured=ScreenCapture.CaptureScreenshotAsTexture();
+            if(label.StartsWith("entrance-")&&app.OmenVisible)
+                Check(captured.GetPixel((int)(captured.width*.77f),(int)(captured.height*.08f)).b>.15f,"Entrance skip frame is visible in actual pixels: "+label);
             // Exercise every screen, but persist only a small current showcase instead of dozens of near-duplicates.
-            bool keep=label=="title"||label=="shelter"||label=="tiered-upgrades"||label=="area-Subway"||label=="codex-workspace"||label=="personnel"||label=="emergency-commands"||label=="campaign-victory";
+            bool keep=label=="shelter"||label=="entrance-olympus"||label=="entrance-cosmos"||label=="entrance-avalon"||label=="entrance-historical"||label=="entrance-proclamation"||label=="entrance-story"||label=="emergency-commands";
             if(keep)File.WriteAllBytes(Path.Combine(output,(++screenshot).ToString("00")+"-"+label+".png"),captured.EncodeToPNG());
             Destroy(captured);yield return null;yield return null;
         }
@@ -90,6 +97,28 @@ namespace Apocalypse
             s.controlLocked=false;s.scheduledConstellation=null;s.food=s.divinity=100000;s.medicine=s.syringes=1000;s.returnRequested=false;
             s.divineEventDay=0;
         }
+        IEnumerator EntranceSample(string star,string label,bool crest,bool automatic=false)
+        {
+            Fixture(Area.Residence);app.Game.S.pending=null;app.Game.S.scheduledConstellation=star;
+            Check(app.Game.EncounterConstellation(),"Actual constellation encounter "+star);app.Render();yield return Frame();
+            Check(app.OmenVisible&&app.GetComponentsInChildren<Selectable>().Count(x=>x.interactable)==1,"Only entrance skip is selectable");
+            double hours=app.Game.S.hours;uint rng=app.Game.S.rng;int money=app.Game.S.divinity;
+            app.enabled=true;yield return new WaitForSecondsRealtime(crest&&!automatic?1.85f:.95f);app.enabled=false;
+            Check(app.CurrentEntranceStage==(crest&&automatic?EntranceStage.Crest:EntranceStage.Proclamation),"Crest is optional and precedes phrase: "+star);
+            Check(app.GetComponentsInChildren<RawImage>().Any(x=>x.texture!=null&&x.texture.name=="constellation-crests-v1")==crest,"Crest mapping "+star);
+            yield return Capture(label);
+            if(automatic)
+            {
+                app.enabled=true;yield return new WaitForSecondsRealtime(.9f);app.enabled=false;
+                Check(app.CurrentEntranceStage==EntranceStage.Proclamation,"Proclamation follows crest");yield return Capture("entrance-proclamation");
+                app.enabled=true;yield return new WaitForSecondsRealtime(2.3f);app.enabled=false;
+                Check(!app.OmenVisible&&app.Game.S.pending.entranceSeen,"Automatic entrance completes");yield return Capture("entrance-story");
+                Check(app.Saves.Write(app.Game.S)&&app.LoadGame()&&!app.OmenVisible,"Completed entrance survives save reload");yield return Frame();
+            }
+            else {Click("이야기로 넘기기");yield return Frame();Check(!app.OmenVisible,"Pointer skip opens story");}
+            Check(app.Game.S.hours==hours&&app.Game.S.rng==rng&&app.Game.S.divinity==money&&!app.Game.S.permanent.unlocked.Contains(star),"Presentation never spends or unlocks early");
+            Click("이야기 확인");yield return Frame();Check(app.Game.S.permanent.unlocked.Contains(star),"Story unlock "+star);
+        }
         IEnumerator Start()
         {
             app=GetComponent<GameApp>();var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-qa-output");
@@ -101,8 +130,7 @@ namespace Apocalypse
             Check(app.Game.S.phase==Phase.Morning&&app.Game.S.avatar!=null&&app.Game.S.candidates.Count==0,"Automatic one human start");
             yield return Capture("shelter");
             app.Game.S.phase=Phase.Running;app.Game.S.scheduledConstellation="sejong";app.Game.S.omenShownDay=0;app.Render();yield return Frame();
-            Check(app.GetComponentsInChildren<Button>().Count(b=>b.interactable)==1,"Only mandatory omen continue is enabled");
-            yield return Capture("omen-locked");Click("계속 진행");yield return Frame();
+            Check(!app.OmenVisible,"Scheduled constellation has no morning forewarning");
             app.Game.S.scheduledConstellation=null;app.Game.S.phase=Phase.Morning;app.Game.S.divinity=1000;
             Check(app.Game.Invest(Stat.Attack,100)&&app.Game.UpgradeCost(Stat.Attack)==20&&app.Game.UpgradeCost(Stat.Health)==10,"Independent upgrade tiers");
             app.Navigate("예배방");yield return Frame();yield return Capture("tiered-upgrades");
@@ -147,6 +175,10 @@ namespace Apocalypse
                 var e=app.Game.Content.activityEvents.Single(t=>t.id==id);Fixture(e.area);Check(app.Game.PresentGeneralEvent(id),id);app.Render();yield return Frame();yield return Capture("area-"+e.area);
                 app.Game.S.pending=null;
             }
+            yield return EntranceSample("zeus","entrance-olympus",true,true);
+            yield return EntranceSample("yog","entrance-cosmos",true);
+            yield return EntranceSample("arthur","entrance-avalon",true);
+            yield return EntranceSample("sejong","entrance-historical",false);
             foreach(var e in app.Game.Content.activityEvents.Where(t=>!string.IsNullOrEmpty(t.relicId)))
             {
                 Fixture(e.area);app.Game.InteractiveCombat=false;app.Game.S.plot.completed.AddRange(e.prerequisites);app.Game.S.plot.completed.AddRange(e.anyPrerequisites);
@@ -156,7 +188,7 @@ namespace Apocalypse
             Check(app.Game.S.relics.Count==10,"Ten relics");
             foreach(var c in app.Game.Content.constellations)
             {
-                Fixture(Area.Residence);app.Game.S.phase=Phase.Event;app.Game.S.pending=new ChoiceEvent{id="qa-"+c.id,title=c.title,body=c.story,constellationId=c.id,choices=new[]{"이야기 확인 · 영구 해금"}};
+                Fixture(Area.Residence);app.Game.S.phase=Phase.Event;app.Game.S.pending=new ChoiceEvent{id="qa-"+c.id,title=c.title,body=c.story,constellationId=c.id,entranceSeen=true,choices=new[]{"이야기 확인 · 영구 해금"}};
                 app.Render();yield return Frame();Check(ConstellationArtLease.ResidentCount==1,"One illustration at a time");
                 if(c.id=="napoleon"||c.id=="yog")yield return Capture("constellation-"+c.id);
                 Click("이야기 확인");yield return Frame();Check(app.Game.S.permanent.unlocked.Contains(c.id),"Constellation unlocked");
@@ -200,7 +232,7 @@ namespace Apocalypse
             }
             Check(app.Game.S.phase==Phase.Victory,"Natural campaign victory");app.Game.InteractiveCombat=true;app.Render();yield return Frame();yield return Capture("campaign-victory");
             Check(app.Saves.Write(app.Game.S)&&app.LoadGame(),"Final save reload");yield return Frame();
-            string report="result=PASS\nversion=Pixel UI 2026-11-12\napproved-events=174; supplemental-rift=4; residence-divine=3\nrelics=10; constellations=20\nactual-pointer-clicks=PASS\ntransit/reroll/free-return=PASS\nlive-animation/command/skip/reload/gluttony=PASS\ncampaign-seed="+seed+"; days="+app.Game.S.day+"; steps="+steps+"\nsave="+app.Saves.PathName;
+            string report="result=PASS\nversion=Constellation Entrance 2026-12-01\napproved-events=174; supplemental-rift=4; residence-divine=3\nrelics=10; constellations=20\nactual-pointer-clicks=PASS\nentrance/crest/proclamation/skip-pixels/reload=PASS\ntransit/reroll/free-return=PASS\nlive-animation/command/skip/reload/gluttony=PASS\ncampaign-seed="+seed+"; days="+app.Game.S.day+"; steps="+steps+"\nsave="+app.Saves.PathName;
             File.WriteAllText(Path.Combine(output,"player-smoke.txt"),report);Debug.Log("APOCALYPSE_PLAYER_SMOKE_PASS");Application.Quit(0);
         }
         void OnDestroy(){Application.logMessageReceived-=OnLog;}

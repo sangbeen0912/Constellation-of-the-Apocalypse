@@ -33,6 +33,7 @@ namespace Apocalypse
         public double returnHealthRatio = .3, returnSanity = 35, returnHunger = 30, returnHour = 18, returnRiskPerSeal = .02;
         public double[] returnPersonalityOffsets = { -.05, .1, 0, -.1 };
         public NovemberConfig november = new NovemberConfig();
+        public EntranceConfig entrance = new EntranceConfig();
         public EventCost[] eventCosts = new EventCost[0];
         public double sejongReduction = .15, joanReduction = .25, napoleonReduction = .10;
         public double zhugeTime = .10, leonardoLoot = .15, alexanderDamage = .12;
@@ -81,6 +82,7 @@ namespace Apocalypse
     }
     [Serializable] public sealed class ChoiceEvent
     {
+        public bool entranceSeen;
         public string id, title, body, constellationId;
         public string[] choices;
         public Sin[] tags;
@@ -174,6 +176,7 @@ namespace Apocalypse
     }
     [Serializable] public sealed class Content
     {
+        public List<EntranceCue> entrances = new List<EntranceCue>();
         public List<Constellation> constellations = new List<Constellation>();
         public List<ActivityEvent> activityEvents = new List<ActivityEvent>();
         public List<RelicDefinition> relicDefinitions = new List<RelicDefinition>();
