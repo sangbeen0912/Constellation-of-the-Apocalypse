@@ -1,9 +1,12 @@
 # 현재 상태 · 2026-12-02
 
-- 다른 컴퓨터에서 이어갈 파일 이동 방법과 검증 절차는 `docs/TITLE_UI_HANDOFF_2026-12-02.md`에 정리했다. 이번 UI 변경은 로컬 미커밋 상태이므로 현재 파일을 함께 옮겨야 한다.
+- 실제 프로젝트: `C:/프로젝트모음/Constellation of the Apocalypse/종말의 성좌`. 타이틀 다음 화면은 화신체·날짜·시각·지역·봉인·성좌 수를 표시하는 이어하기 카드로 개편했다. 저장이 없으면 비워 두며 작은 새로 시작은 카드 아래에 분리했다. 기존 붉은 첫 타이틀과 초기화 경고는 유지한다.
 
-- 첫 화면에 붉은 균열 배경, ‘종말의 성좌’ 로고, 점멸하는 시작 안내를 배치했다. Enter·숫자패드 Enter·Space·클릭으로 폐허 도시 메뉴를 연다. 저장이 있으면 ‘이어하기’와 ‘새로 시작’, 첫 플레이에는 ‘새로 시작’을 표시한다. 초기화는 기존 경고창에서 플레이어가 확정할 때 실행한다.
-- 현재 작업 위치는 `C:/2023137002/Constellation-of-the-Apocalypse`다. 런타임과 두 테스트 어셈블리의 독립 컴파일은 통과했다. Unity Editor 라이선스가 활성화되면 `tools/verify.ps1 -BuildQA`로 실제 EditMode·PlayMode 테스트와 Windows 빌드를 검증하고, QA 플레이어에서 키 입력과 화면을 확인해야 한다. 시각 배치 미리보기는 `TestResults/TitlePreview`에 있다.
+- 기본 ‘빌드해줘’는 tools/build.ps1의 WebGL 검사·빌드·Cloudflare 자동 배포다. Unity 메뉴/일반 WebGL 성공 후처리도 같은 배포를 사용한다. Git 커밋/푸시와 독립이며 일반 수정 요청에서는 빌드하지 않는다. AGENTS.md/README/기획/인수인계 문서에 다음 세션 규칙을 기록했다.
+- 공식 전체 경로 종료0, Edit387+Play31=418 PASS, 배포 테스트5/5 PASS. 전용 Worker constellation-apocalypse 공개 URL https://constellation-apocalypse.sangbeen0912.workers.dev / 최종2137882a9f99af56. 재배포해도 같은 주소/QR을 사용한다. 공개 본문·압축·길이·캐시와 실제 브라우저의 저장·이어하기·탐사·사건 복원/844×390 배치까지 검증했다. 상세 TEST_REPORT.md.
+- 웹 자산은 ETC2/Brotli/해시 캐시·25MiB 분할 대응, 한글 글꼴과 IndexedDB 자동 동기화, 중복 압축 없는 스트리밍 전달을 사용한다. 원본 아트는 유지한다. 웹 저장은 브라우저 로컬이며 서버/다른 기기로 동기화하지 않는다. 기존 사용자 저장·다른 게임 배포 설정은 변경하지 않았다. QR/URL은 Builds/Published, 검사 결과는 TestResults/deployment.json 최신 한 벌이다.
+- 사용자가 이번 커밋 이름을 `[버전 0.4.4] 타이틀 변경`으로 승인했다. 이번 변경만 해당 이름으로 커밋·푸시하며 실제 원격 반영 여부는 Git 이력/원격 상태를 기준으로 확인한다. 자동 생성 Scene ID/UnityConnectSettings 되돌리기는 자동 승인 검토가 미커밋 손실 위험으로 거부해 그대로 보존하고 커밋 대상에서 제외한다. 일반 Unity Build UI의 수동 클릭 경로는 실제 실행 검증하지 않았으며 공식 스크립트 경로는 검증 완료다. 실제 Android/iOS 및 다른 PC/GPU 성능·장시간 플레이는 추가 검증 범위다.
+- 다른 컴퓨터의 초기 인수인계 기록과 갱신 사항은 docs/TITLE_UI_HANDOFF_2026-12-02.md를 확인한다. 아래 과거 경로·Windows 배포·라이선스 제한은 당시 이력이다.
 
 # 이전 상태 · 2026-12-01
 

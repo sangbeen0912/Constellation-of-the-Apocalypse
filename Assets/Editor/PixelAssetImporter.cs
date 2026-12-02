@@ -3,14 +3,15 @@ using UnityEngine;
 
 public sealed class PixelAssetImporter : AssetPostprocessor
 {
-    public override uint GetVersion(){return 5;}
+    public override uint GetVersion(){return 6;}
     void OnPreprocessTexture()
     {
         if (!assetPath.StartsWith("Assets/Resources/Art/Portraits/") &&
             !assetPath.StartsWith("Assets/Resources/Art/Constellations/") &&
             !assetPath.StartsWith("Assets/Resources/Art/Relics/") &&
             !assetPath.StartsWith("Assets/Resources/Art/Environments/") &&
-            !assetPath.StartsWith("Assets/Resources/Art/Combat/")) return;
+            !assetPath.StartsWith("Assets/Resources/Art/Combat/") &&
+            !assetPath.StartsWith("Assets/Resources/Art/Title/")) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Default;
         importer.filterMode = FilterMode.Point;
@@ -34,5 +35,7 @@ public sealed class PixelAssetImporter : AssetPostprocessor
         if(assetPath.EndsWith("november-areas-v1.png"))importer.maxTextureSize=2048;
         var platform=importer.GetPlatformTextureSettings("Standalone");platform.overridden=blockCompress;platform.maxTextureSize=importer.maxTextureSize;
         platform.format=TextureImporterFormat.BC7;platform.compressionQuality=100;importer.SetPlatformTextureSettings(platform);
+        var web=importer.GetPlatformTextureSettings("WebGL");web.overridden=true;web.maxTextureSize=importer.maxTextureSize;
+        web.format=TextureImporterFormat.ETC2_RGBA8;web.compressionQuality=100;importer.SetPlatformTextureSettings(web);
     }
 }

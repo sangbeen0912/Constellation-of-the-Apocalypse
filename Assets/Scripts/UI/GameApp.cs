@@ -15,6 +15,7 @@ namespace Apocalypse
         [NonSerialized] public string saveDirectoryOverride;
         Canvas canvas;
         Font font;
+        bool usingBundledFont;
         TMPro.TMP_FontAsset statusFont;
         DynamicFontRefresh glyphRefresh;
         Balance balance;
@@ -51,15 +52,20 @@ namespace Apocalypse
             #endif
             Application.targetFrameRate = 60;
             if(FindFirstObjectByType<AudioListener>()==null)gameObject.AddComponent<AudioListener>();
+            #if UNITY_WEBGL && !UNITY_EDITOR
+            font=Resources.Load<Font>("Fonts/ApocalypseSansKR");usingBundledFont=true;
+            statusFont=TMPro.TMP_FontAsset.CreateFontAsset(font,40,9,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024);
+            #else
             var installed=Font.GetOSInstalledFontNames();
             string family=new[]{"맑은 고딕","Malgun Gothic","Noto Sans KR Medium","Noto Sans KR","Arial"}.FirstOrDefault(name=>installed.Any(candidate=>string.Equals(candidate,name,StringComparison.OrdinalIgnoreCase)))??"Arial";
             font=Font.CreateDynamicFontFromOSFont(family,24);
-            var statusMaterial=Resources.Load<Material>("StatusTypography");
             foreach(string candidate in new[]{"Malgun Gothic","맑은 고딕","Noto Sans KR","Arial"})
             {
                 statusFont=TMPro.TMP_FontAsset.CreateFontAsset(candidate,"Regular",40);
                 if(statusFont!=null)break;
             }
+            #endif
+            var statusMaterial=Resources.Load<Material>("StatusTypography");
             if(statusFont!=null&&statusMaterial!=null)statusFont.material.shader=statusMaterial.shader;
             balance = GameData.LoadBalance(); content = GameData.LoadContent(); Saves = new SaveManager(string.IsNullOrEmpty(saveDirectoryOverride) ? Application.persistentDataPath : saveDirectoryOverride);
             var go = new GameObject("GameCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -126,10 +132,9 @@ namespace Apocalypse
             constellationArt.Dispose();
             ReleaseOmen();
             ClearBattles();
-            if (menuShade != null) Destroy(menuShade);
             if(battleInterior!=null){Resources.UnloadAsset(battleInterior);battleInterior=null;}
             if(areaAtlas!=null){Resources.UnloadAsset(areaAtlas);areaAtlas=null;}
-            if (font != null) Destroy(font);
+            if (font != null && !usingBundledFont) Destroy(font);
             if(statusFont!=null){foreach(var texture in statusFont.atlasTextures)if(texture!=null)Destroy(texture);Destroy(statusFont.material);Destroy(statusFont);}
         }
         void DetachIllustration()

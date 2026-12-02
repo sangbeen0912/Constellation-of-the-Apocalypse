@@ -1,0 +1,5 @@
+Apocalypse Sans KR is a renamed, Regular 400 subset of Noto Sans KR.
+Source: https://github.com/google/fonts/tree/main/ofl/notosanskr
+Copyright 2014-2021 Adobe. Distributed under the SIL Open Font License 1.1 in OFL.txt.
+Includes all modern Hangul syllables, Jamo, Latin, common UI symbols and characters used by this game's C#/JSON content. Generated with FontTools 4.69.1 on 2026-12-02.
+The original OS fonts are not redistributed. Web uses this bundled font; desktop retains its existing font selection.

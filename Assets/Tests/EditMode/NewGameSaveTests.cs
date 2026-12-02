@@ -35,4 +35,19 @@ public class NewGameSaveTests
             Assert.IsFalse(saves.ResetProgress(New(4).S));
         Assert.AreEqual(old.S.runId,saves.Read().runId);CollectionAssert.AreEqual(new[]{"zeus"},saves.Read().permanent.unlocked);
     }
+    [Test] public void MenuPreviewDoesNotMigrateOrWriteLegacySave()
+    {
+        var state=New(41).S;state.rulesRevision=0;state.day=12;state.permanent.unlocked.Add("sejong");
+        string json=UnityEngine.JsonUtility.ToJson(state);File.WriteAllText(saves.PathName,json);
+        var preview=saves.ReadPreview();Assert.AreEqual(12,preview.day);Assert.AreEqual(0,preview.rulesRevision);
+        Assert.AreEqual(json,File.ReadAllText(saves.PathName));Assert.AreEqual(1,Directory.GetFiles(directory).Length);
+        Assert.IsFalse(File.Exists(saves.PathName+".bak"));
+    }
+    [Test] public void MenuPreviewUsesValidBackupWithoutRepairingCorruptPrimary()
+    {
+        var state=New(42).S;state.day=9;File.WriteAllText(saves.PathName,"corrupt");
+        string backup=UnityEngine.JsonUtility.ToJson(state);File.WriteAllText(saves.PathName+".bak",backup);
+        Assert.AreEqual(9,saves.ReadPreview().day);Assert.AreEqual("corrupt",File.ReadAllText(saves.PathName));
+        Assert.AreEqual(backup,File.ReadAllText(saves.PathName+".bak"));Assert.AreEqual(2,Directory.GetFiles(directory).Length);
+    }
 }

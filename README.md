@@ -1,8 +1,30 @@
 # 종말의 성좌
 
+2026-12-02: 타이틀 다음 화면은 저장 진행 정보 카드 중심으로 바뀌었다. 카드 클릭으로 이어하며, 작은 ‘새로 시작’은 카드 아래에 분리했다. 저장이 없으면 정보 칸은 비어 있다. 기존 전체 초기화 경고는 유지한다.
+
+공개 게임: [웹에서 플레이](https://constellation-apocalypse.sangbeen0912.workers.dev). QR은 `Builds/Published/play-qr.png`이며 다음 배포에서도 같은 주소를 사용한다.
+
+기본 웹 빌드·배포 명령은 다음과 같다. Git 커밋/푸시 없이 Unity WebGL 빌드가 성공하면 이 게임 전용 Cloudflare Worker로 자동 배포한다. 일반 코드 수정이나 테스트만으로 배포하지 않는다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build.ps1
+```
+
+Unity 메뉴는 `Tools > Apocalypse > Build Web and Deploy`다. 일반 Unity WebGL Build도 성공 후처리에서 같은 배포 스크립트를 호출한다. 공식 스크립트는 배포물 검증5개와 EditMode/PlayMode 검사를 먼저 실행하며, 한글 경로용 임시 junction을 사용한다. Windows 빌드를 명시한 경우에는 기존 `tools/verify.ps1`을 사용한다.
+
+필요 도구는 Unity **6000.3.23f1 + Web Build Support**, Node.js LTS와 pnpm이다. Codex 번들 Node/pnpm도 자동 탐색하며 경로는 `APOCALYPSE_NODE`, `APOCALYPSE_PNPM`으로 지정할 수 있다. 인증은 공식 `pnpm dlx wrangler@4.170.0 login`의 사용자 캐시 또는 프로세스 환경으로 제공한다. 비밀 값을 프로젝트에 저장하지 않는다.
+
+배포 설정은 `tools/cloudflare/wrangler.jsonc`의 전용 Worker `constellation-apocalypse`다. 빌드 산출물은 `Builds/WebGL`, 공개 주소 확인 결과는 `TestResults/deployment.json`, 고정 주소와 QR은 `Builds/Published/play-url.txt`와 `play-qr.png`다. 실패 시 종료 코드와 실패 단계가 기록되며 성공으로 보고하지 않는다. 완성된 빌드의 배포만 재시도하려면 `tools/deploy.ps1 -BuildDirectory Builds/WebGL`을 사용한다.
+
+WebGL은 Brotli·해시 파일명·ETC2 텍스처·본문/버전 정보 재검증·해시 자산 장기 캐시를 사용한다. Cloudflare의 파일당25MiB를 넘는 Unity 데이터는 순서가 있는8MiB 단위로 나눠 브라우저에서 복원한다. 웹 한글 글꼴은 OFL 라이선스의 Noto Sans KR 파생 서브셋이다. 모바일은 가로 화면을 권장하며 실제 기기의 메모리·성능에 영향을 받는다.
+
+압축 자산만 `tools/cloudflare/worker.mjs`에서 `encodeBody: manual`로 전달해 Cloudflare의 중복 압축을 막는다. 배포 시 헤더뿐 아니라 공개 응답의 압축 해제 본문을 로컬 원본과 비교한다. 전송 설정 해시를 URL에 붙여 전달 방식이 바뀔 때 옛 캐시를 분리하고, 일반 콘텐츠 수정에서는 같은 해시 자산 캐시를 재사용한다.
+
+웹 저장은 같은 브라우저/주소의 IndexedDB에 유지된다. 배포는 게임 파일을 최신화하며 플레이어 저장을 서버나 다른 기기에 동기화하지 않는다. 브라우저 사이트 데이터를 지우면 웹 저장도 사라진다. 개발·검증에서 기존 Windows 사용자 슬롯을 변경하지 않는다.
+
 2026-12-01: 성좌의 아침 예고를 실제 조우의 **암전 → 선택적 소속 문장 → 고유 문구 → 기존 그림·이야기** 연출로 교체했다. 문장3종과 성좌20명의 문구, 넘기기·조작 잠금·저장 복귀를 적용했다. [구현·아트 기록](docs/CONSTELLATION_ENTRANCE_2026-12-01.md), [최신 검증](TEST_REPORT.md).
 
-현재 작업 프로젝트는 `C:/Users/user/Desktop/2023137002_박상빈/Constellation-of-the-Apocalypse`다. 아래11월 기록은 이전 작업 이력이다.
+현재 작업 프로젝트는 `C:/프로젝트모음/Constellation of the Apocalypse/종말의 성좌`다. 아래11월 기록과 다른 컴퓨터의 경로는 이전 작업 이력이다.
 
 2026-12-01 정리: 중복된 옛 문서4개는 기존 변경 이력/UI 기록에 통합했다. 이전 QA 실행 사본·구버전 심볼·임시 생성 파일·검증용 QA 중복 빌드와 미사용 주시 배경을 삭제했다. 현재 Windows 실행 파일과 최신8개 QA 화면/보고서, 테스트 결과, 기획·명령서·아트 프롬프트는 보존했다. QA 빌드가 다시 필요하면 `tools/verify.ps1 -BuildQA`로 생성한다.
 

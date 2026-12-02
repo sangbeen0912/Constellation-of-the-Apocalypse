@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "constellation-apocalypse",
+  "main": "worker.mjs",
+  "account_id": "d1855e6cf036d2a12f1c4be8972b5e2f",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/Build/*"],
+    "directory": "../../Builds/WebGL",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false }
+}

@@ -175,8 +175,9 @@ public class ScreenTests
         yield return null;
         Assert.IsNull(app.Game);
         Assert.IsFalse(app.Saves.Exists);
-        Assert.AreEqual("새로 시작",root.GetComponentsInChildren<Text>().Single().text);
-        Assert.IsTrue(root.GetComponentsInChildren<RawImage>().Any(i => i.texture == ArtCatalog.Environment(4)));
+        var empty=root.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Saved progress");
+        Assert.IsEmpty(empty.GetComponentsInChildren<Text>());
+        Assert.IsEmpty(root.GetComponentsInChildren<RawImage>(),"진행 정보 메뉴에는 폐허 배경을 다시 표시하지 않습니다.");
         Assert.AreEqual("Button 새로 시작",root.GetComponentsInChildren<Button>().Single().name);
         Assert.IsFalse(root.GetComponentsInChildren<RectTransform>().Any(r => r.name == "Steel masthead" || r.name == "New game warning"));
 
@@ -185,6 +186,24 @@ public class ScreenTests
         System.IO.Directory.Delete(temp,true);
     }
 
+    [UnityTest] public IEnumerator SavedProgressCardShowsDiskSnapshotAndKeepsNewGameBelowIt()
+    {
+        string temp=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"MenuSummary-"+System.Guid.NewGuid().ToString("N"));
+        var root=new GameObject("Menu summary");var app=root.AddComponent<GameApp>();app.saveDirectoryOverride=temp;yield return null;
+        app.BeginNew(991);app.enabled=false;app.Game.S.day=12;app.Game.S.hours=7;app.Game.S.demons[0].remaining=5;app.Game.S.permanent.unlocked.Add("sejong");
+        Assert.IsTrue(app.Saves.Write(app.Game.S));string before=System.IO.File.ReadAllText(app.Saves.PathName);
+        root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<Text>().text=="타이틀").onClick.Invoke();yield return null;yield return null;
+        Canvas.ForceUpdateCanvases();var card=root.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Saved progress");
+        var labels=card.GetComponentsInChildren<Text>().Select(t=>t.text).ToArray();
+        Assert.IsTrue(labels.Any(t=>t.Contains("DAY 12")&&t.Contains("16:00")));
+        Assert.Contains("악마 봉인  1 / 7",labels);Assert.Contains("획득 성좌  1 / 20",labels);
+        var start=root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<Text>().text=="새로 시작");
+        var corners=new Vector3[4];card.GetWorldCorners(corners);float bottom=corners[0].y;
+        start.GetComponent<RectTransform>().GetWorldCorners(corners);Assert.Less(corners[2].y,bottom,"새로 시작은 정보 카드 아래에 간격을 두어야 합니다.");
+        Assert.AreSame(card.gameObject,EventSystem.current.currentSelectedGameObject);
+        Assert.AreEqual(before,System.IO.File.ReadAllText(app.Saves.PathName));
+        UnityEngine.Object.Destroy(root);yield return null;System.IO.Directory.Delete(temp,true);
+    }
     [UnityTest] public IEnumerator CanvasButtonsAndSelectionAreConnected()
     {
         string temp=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ApocalypsePlay-"+System.Guid.NewGuid().ToString("N"));

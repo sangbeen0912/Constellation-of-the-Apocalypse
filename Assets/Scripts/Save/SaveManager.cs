@@ -47,12 +47,12 @@ namespace Apocalypse
             }
             catch (Exception e) { LastError = e.Message; return false; }
         }
-        GameState ReadFile(string file)
+        GameState ReadFile(string file,bool archiveLegacy=true)
         {
             var s = JsonUtility.FromJson<GameState>(File.ReadAllText(file));
             if (s == null || s.version != Rules.SaveVersion || string.IsNullOrEmpty(s.runId) || s.rng == 0 || s.demons == null || s.demons.Count != 7 || s.permanent == null)
                 throw new InvalidDataException("지원하지 않거나 손상된 저장 데이터입니다.");
-            if(s.rulesRevision<Rules.RulesRevision && file!=path+".tmp")
+            if(archiveLegacy && s.rulesRevision<Rules.RulesRevision && file!=path+".tmp")
             {
                 string archive=file+(s.rulesRevision<3?".pre-20261030.bak":".pre-20261104.bak");
                 if(!File.Exists(archive))File.Copy(file,archive,false);
@@ -67,6 +67,12 @@ namespace Apocalypse
                 try { var s = ReadFile(path + ".bak"); LastError = "주 저장 오류로 백업을 불러왔습니다: " + primary.Message; return s; }
                 catch (Exception) { LastError = primary.Message; return null; }
             }
+        }
+        // The title's summary is a read-only snapshot, never a migration or an autosave.
+        public GameState ReadPreview()
+        {
+            try{return ReadFile(path,false);}
+            catch(Exception){try{return ReadFile(path+".bak",false);}catch(Exception){return null;}}
         }
     }
     public static class GameData

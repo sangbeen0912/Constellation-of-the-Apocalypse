@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- APOCALYPSE_WEB: Unity-generated, same public URL across releases. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><title>종말의 성좌</title>
+<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080b12;color:#eee9df;font:16px system-ui,sans-serif;overflow:hidden}main{position:relative;width:100%;height:100%}canvas{position:absolute;inset:0;display:block;min-width:0;min-height:0;width:100%;height:100%;outline:none;touch-action:none}#loading{position:fixed;inset:0;display:grid;place-content:center;gap:18px;text-align:center;background:#080b12;z-index:3;padding:24px}h1{font-size:30px;color:#dfb46c;margin:0}progress{width:min(75vw,420px);height:14px;accent-color:#dfb46c}#status{white-space:pre-line;max-width:620px;line-height:1.6}button{background:#27354a;color:#fff;border:1px solid #aab7c8;padding:12px 24px;cursor:pointer}#rotate{display:none;position:fixed;bottom:8px;left:8px;pointer-events:none;padding:7px 10px;background:#090c13d9;font-size:12px;color:#e7c793}@media(orientation:portrait)and(max-width:900px){#rotate{display:block}}</style></head>
+<body><main><canvas id="game" tabindex="0" aria-label="종말의 성좌 게임"></canvas></main><section id="loading"><h1>종말의 성좌</h1><progress id="progress" max="1" value="0"></progress><div id="status">게임 파일을 불러오고 있습니다.</div><button id="retry" hidden>다시 시도</button></section><aside id="rotate">가로 화면으로 보면 정보를 더 편하게 읽을 수 있습니다.</aside>
+<script>
+const canvas=document.querySelector('#game'),statusText=document.querySelector('#status'),bar=document.querySelector('#progress');
+document.querySelector('#retry').onclick=()=>location.reload();
+window.addEventListener('pointerdown',()=>canvas.focus(),{once:true});
+window.addEventListener('contextmenu',e=>e.preventDefault());
+const buildUrl='Build';
+const config={dataUrl:buildUrl+'/{{{ DATA_FILENAME }}}',frameworkUrl:buildUrl+'/{{{ FRAMEWORK_FILENAME }}}',codeUrl:buildUrl+'/{{{ CODE_FILENAME }}}',streamingAssetsUrl:'StreamingAssets',companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},autoSyncPersistentDataPath:true,devicePixelRatio:Math.min(devicePixelRatio||1,1.5)};
+async function start(){
+ let dataBlob,failed=false;
+ try{
+  const response=await fetch('release.json',{cache:'no-store'});if(!response.ok)throw Error('게임 버전 정보를 불러오지 못했습니다.');
+  const release=await response.json();window.apocalypseRelease=release.version;
+  const asset=url=>url+'?delivery='+release.delivery;
+  config.dataUrl=asset(config.dataUrl);config.frameworkUrl=asset(config.frameworkUrl);config.codeUrl=asset(config.codeUrl);
+  if(release.dataParts){
+   const buffers=[];let complete=0;
+   for(const part of release.dataParts){const r=await fetch(asset(part));if(!r.ok)throw Error('게임 데이터 다운로드 실패');buffers.push(await r.arrayBuffer());bar.value=(++complete/release.dataParts.length)*.5;}
+   dataBlob=URL.createObjectURL(new Blob(buffers,{type:'application/octet-stream'}));config.dataUrl=dataBlob;
+   config.cacheControl=url=>url.startsWith('blob:')?'no-store':'immutable';
+  }
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=asset(buildUrl+'/{{{ LOADER_FILENAME }}}');script.onload=resolve;script.onerror=()=>reject(Error('게임 로더 다운로드 실패'));document.body.append(script);});
+  window.unityInstance=await createUnityInstance(canvas,config,p=>{if(failed)return;bar.value=release.dataParts ? .5+p*.5 : p;statusText.textContent='게임을 준비하고 있습니다. '+Math.round(p*100)+'%';});
+  document.querySelector('#loading').style.display='none';canvas.focus();window.apocalypseLoaded=true;
+ }catch(error){failed=true;statusText.textContent='실행에 실패했습니다.\n'+error.message+'\n최신 Chrome 또는 Safari에서 다시 시도해 주세요.';document.querySelector('#retry').hidden=false;window.apocalypseLoadError=error.message;}
+ finally{if(dataBlob)URL.revokeObjectURL(dataBlob);}
+}
+start();
+</script></body></html>

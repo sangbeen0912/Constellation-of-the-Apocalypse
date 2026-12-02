@@ -11,7 +11,6 @@ namespace Apocalypse
         bool showTitleSplash = true;
         float splashDisplayedAt;
         CanvasGroup splashPrompt;
-        Texture2D menuShade;
 
         void UpdateTitleSplash()
         {
@@ -82,38 +81,38 @@ namespace Apocalypse
 
         void RenderTitle(Transform root)
         {
-            var stage = Box(root, "Menu backdrop", Vector2.zero, Vector2.one, Color.clear);
-            stage.gameObject.AddComponent<RectMask2D>();
-            if (city != null)
-            {
-                var backdrop = ScreenArt(stage, "Ruined city backdrop", city);
-                var fit = backdrop.gameObject.AddComponent<AspectRatioFitter>();
-                fit.aspectRatio = city.width / (float)city.height;
-                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            }
-
-            if (menuShade == null)
-            {
-                menuShade = new Texture2D(1,64,TextureFormat.RGBA32,false) { wrapMode = TextureWrapMode.Clamp };
-                for (int y = 0; y < menuShade.height; y++)
-                {
-                    float height = y / (menuShade.height - 1f);
-                    float opacity = Mathf.SmoothStep(.90f,.08f,Mathf.InverseLerp(0f,.72f,height));
-                    menuShade.SetPixel(0,y,new Color(.021f,.021f,.029f,opacity));
-                }
-                menuShade.Apply(false,true);
-            }
-            ScreenArt(root, "Menu bottom shade", menuShade);
-
-            bool hasSave = Saves.Exists;
+            Positioned(root,"종말의 성좌",new Vector2(.18f,.85f),new Vector2(.82f,.94f),38,gold).alignment=TextAnchor.MiddleCenter;
+            var snapshot=Saves.ReadPreview();
+            var card=Box(root,"Saved progress",new Vector2(.18f,.29f),new Vector2(.82f,.81f),Color.clear);
+            var surface=Plate(card,panel);
             Button primary = null;
-            if (hasSave)
-                primary = MenuButton(root, "이어하기", .232f, true, () => LoadGame());
-            var start = MenuButton(root, "새로 시작", hasSave ? .130f : .181f, !hasSave, () => { confirmNew = true; Render(); });
+            if(snapshot!=null)
+            {
+                Positioned(card,"이어하기",new Vector2(.045f,.79f),new Vector2(.96f,.95f),34,gold).fontStyle=FontStyle.Bold;
+                if(snapshot.avatar!=null)
+                {
+                    FixedArt(card,Portrait(snapshot.avatar),new Vector2(.045f,.18f),new Vector2(.245f,.75f));
+                    foreach(var fit in card.GetComponentsInChildren<AspectRatioFitter>())fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+                }
+                Positioned(card,snapshot.avatar==null?"다음 화신체 선정 대기":snapshot.avatar.name,new Vector2(.29f,.60f),new Vector2(.95f,.76f),32,ink).fontStyle=FontStyle.Bold;
+                string place=snapshot.exploration==null?"쉘터":AreaRules.Name(snapshot.exploration.current);
+                int seals=0;foreach(var demon in snapshot.demons)if(demon.remaining>0)seals++;
+                Positioned(card,"DAY "+snapshot.day.ToString("00")+"   "+Rules.Clock(snapshot.hours)+"   "+place,new Vector2(.29f,.43f),new Vector2(.95f,.59f),26,muted);
+                Positioned(card,"악마 봉인  "+seals+" / 7",new Vector2(.29f,.25f),new Vector2(.95f,.42f),28,ink);
+                Positioned(card,"획득 성좌  "+snapshot.permanent.unlocked.Count+" / "+content.constellations.Count,new Vector2(.29f,.08f),new Vector2(.95f,.25f),28,ink);
+                primary=card.gameObject.AddComponent<Button>();primary.targetGraphic=surface;primary.interactable=!confirmNew;
+                primary.onClick.AddListener(()=>LoadGame());
+                var colors=primary.colors;colors.highlightedColor=new Color(1.08f,1.08f,1.08f);colors.selectedColor=colors.highlightedColor;primary.colors=colors;
+                foreach(var graphic in card.GetComponentsInChildren<Graphic>())if(graphic!=surface)graphic.raycastTarget=false;
+                surface.raycastTarget=true;
+            }
+            var start = MenuButton(root, "새로 시작", .105f, false, () => { confirmNew = true; Render(); });
+            var startRect=start.GetComponent<RectTransform>();startRect.anchorMin=new Vector2(.40f,.105f);startRect.anchorMax=new Vector2(.60f,.16f);
+            start.GetComponentInChildren<Text>().fontSize=24;
 
             if (!string.IsNullOrEmpty(notice))
             {
-                var message = Positioned(root, notice, new Vector2(.12f,.016f), new Vector2(.88f,.119f), 20, gold);
+                var message = Positioned(root, notice, new Vector2(.12f,.016f), new Vector2(.88f,.075f), 20, gold);
                 message.alignment = TextAnchor.MiddleCenter;
             }
             if (confirmNew) RenderNewGameWarning(root);
