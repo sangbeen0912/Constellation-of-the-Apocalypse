@@ -73,6 +73,7 @@ namespace Apocalypse
         }
         public void BeginNew(uint seed = 0)
         {
+            showTitleSplash = false;
             var fresh=GameEngine.New(seed == 0 ? (uint)DateTime.UtcNow.Ticks : seed,balance,content);
             if(!Saves.ResetProgress(fresh.S)){notice="새로 시작 저장 실패 · "+Saves.LastError;confirmNew=false;Render();return;}
             ClearBattles();
@@ -81,6 +82,7 @@ namespace Apocalypse
         }
         public bool LoadGame()
         {
+            showTitleSplash = false;
             var state = Saves.Read();
             if (state == null) { notice = "불러오기 실패: " + Saves.LastError; Render(); return false; }
             ReleaseOmen();ClearBattles();transitWalking=choosingExploration=false;Attach(new GameEngine(state, balance, content)); title = false;confirmNew=false; tab = "쉘터"; notice = Saves.LastError; Render(); return true;
@@ -101,6 +103,7 @@ namespace Apocalypse
         }
         void Update()
         {
+            if (showTitleSplash) { UpdateTitleSplash(); return; }
             if(title){if(confirmNew&&Input.GetKeyDown(KeyCode.Escape)){confirmNew=false;Render();}return;}
             if (Game == null) return;
             if (UpdateTransitWalk()) return;
@@ -123,6 +126,7 @@ namespace Apocalypse
             constellationArt.Dispose();
             ReleaseOmen();
             ClearBattles();
+            if (menuShade != null) Destroy(menuShade);
             if(battleInterior!=null){Resources.UnloadAsset(battleInterior);battleInterior=null;}
             if(areaAtlas!=null){Resources.UnloadAsset(areaAtlas);areaAtlas=null;}
             if (font != null) Destroy(font);
@@ -260,10 +264,16 @@ namespace Apocalypse
             {
             var root = Box(canvas.transform,"Background",Vector2.zero,Vector2.one,bg);
             root.SetAsFirstSibling();
+            if (title)
+            {
+                if (showTitleSplash) RenderTitleSplash(root);
+                else RenderTitle(root);
+                RefreshVisibleGlyphs();glyphRefresh.Schedule();Canvas.ForceUpdateCanvases();
+                return;
+            }
             var masthead=Box(root,"Steel masthead",new Vector2(.012f,.912f),new Vector2(.988f,.992f),Color.clear);Plate(masthead,panel);
             Icon(root,1,new Vector2(.028f,.936f),new Vector2(.051f,.979f),gold);
             Positioned(root,"종말의 성좌",new Vector2(.064f,.927f),new Vector2(.37f,.986f),36,ink).fontStyle=FontStyle.Bold;
-            if (title) { RenderTitle(root); return; }
             var s = Game.S;
             RenderResourceHeader(root);
             var side = Stack(Box(root,"Sidebar",new Vector2(.015f,.14f),new Vector2(.19f,.895f),panel),16);
@@ -316,19 +326,6 @@ namespace Apocalypse
             visibleGlyphLabels.Clear();
         }
         
-        void RenderTitle(Transform root)
-        {
-            var left = Stack(Box(root,"Title artwork",new Vector2(.025f,.10f),new Vector2(.63f,.85f),panel),30);
-            Art(left,city,380); Label(left,"무너진 세계,\n아직 꺼지지 않은 별.",48,155,gold);
-            Label(left,"화신체를 후원하고 일곱 악마를 동시에 봉인하십시오.\n당신의 계약은 죽음 너머에도 기록됩니다.",25,95);
-            var right = Stack(Box(root,"Title actions",new Vector2(.65f,.10f),new Vector2(.975f,.85f),panel),35);
-            Label(right,"성좌의 관측소",34,80,gold); Label(right,"자동 행동 · 선택 · 생존 · 계승",23,65,muted);
-            MakeButton(right,"이어하기",() => LoadGame(),Saves.Exists&&!confirmNew,true);
-            MakeButton(right,"새로 시작",() => {confirmNew=true;Render();},!confirmNew);
-            Label(right,"무작위 생존자 한 명과 첫 계약을 맺습니다.\n쉘터에서 준비한 뒤 하루 목표를 정하고\n화신체의 자동 행동을 지켜보십시오.\n중요 이벤트에서만 운명에 개입합니다.",24,210);
-            if (!string.IsNullOrEmpty(notice)) Label(right,notice,19,100,gold);
-            if(confirmNew)RenderNewGameWarning(root);
-        }
         void RenderLogs(Transform body)
         {
             if(Game.S.lastNamedDay==Game.S.day&&!string.IsNullOrEmpty(Game.S.lastNamedName))

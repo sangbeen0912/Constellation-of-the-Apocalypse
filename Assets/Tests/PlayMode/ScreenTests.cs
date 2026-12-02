@@ -140,11 +140,57 @@ public class ScreenTests
         }
         UnityEngine.Object.Destroy(root);yield return null;System.IO.Directory.Delete(temp,true);
     }
+    [UnityTest] public IEnumerator StartupShowsArtworkAndBlinkingPromptBeforeTheMenu()
+    {
+        string temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ApocalypseSplash-"+System.Guid.NewGuid().ToString("N"));
+        var root = new GameObject("Splash test");
+        var app = root.AddComponent<GameApp>();
+        app.saveDirectoryOverride = temp;
+        yield return null;
+
+        var images = root.GetComponentsInChildren<RawImage>();
+        CollectionAssert.AreEquivalent(new[] { "crimson-rift-v1", "celestial-wordmark-v1" }, images.Select(i => i.texture.name));
+        var cue = root.GetComponentsInChildren<Text>().Single();
+        Assert.AreEqual("Enter 또는 Space를 눌러 시작", cue.text);
+        var pulse = cue.GetComponent<CanvasGroup>();
+        float dimmest = pulse.alpha, brightest = pulse.alpha;
+        float until = Time.realtimeSinceStartup + 1.8f;
+        while (Time.realtimeSinceStartup < until)
+        {
+            yield return null;
+            dimmest = Mathf.Min(dimmest, pulse.alpha);
+            brightest = Mathf.Max(brightest, pulse.alpha);
+        }
+        Assert.Less(dimmest, .24f);
+        Assert.Greater(brightest, .85f);
+
+        var advance = root.GetComponentsInChildren<Button>().Single();
+        Assert.AreEqual("Splash continue", advance.name);
+        Canvas.ForceUpdateCanvases();
+        var pointer = new PointerEventData(EventSystem.current) { position = new Vector2(Screen.width * .5f, Screen.height * .5f) };
+        var hits = new System.Collections.Generic.List<RaycastResult>();
+        EventSystem.current.RaycastAll(pointer,hits);
+        Assert.AreSame(advance, hits.First().gameObject.GetComponentInParent<Button>());
+        ExecuteEvents.ExecuteHierarchy(hits[0].gameObject,pointer,ExecuteEvents.pointerClickHandler);
+        yield return null;
+        Assert.IsNull(app.Game);
+        Assert.IsFalse(app.Saves.Exists);
+        Assert.AreEqual("새로 시작",root.GetComponentsInChildren<Text>().Single().text);
+        Assert.IsTrue(root.GetComponentsInChildren<RawImage>().Any(i => i.texture == ArtCatalog.Environment(4)));
+        Assert.AreEqual("Button 새로 시작",root.GetComponentsInChildren<Button>().Single().name);
+        Assert.IsFalse(root.GetComponentsInChildren<RectTransform>().Any(r => r.name == "Steel masthead" || r.name == "New game warning"));
+
+        UnityEngine.Object.Destroy(root);
+        yield return null;
+        System.IO.Directory.Delete(temp,true);
+    }
+
     [UnityTest] public IEnumerator CanvasButtonsAndSelectionAreConnected()
     {
         string temp=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ApocalypsePlay-"+System.Guid.NewGuid().ToString("N"));
         var root=new GameObject("PlayMode app");var app=root.AddComponent<GameApp>();app.saveDirectoryOverride=temp;yield return null;
         Assert.AreEqual(new Vector2(1920,1080),root.GetComponentInChildren<CanvasScaler>().referenceResolution);
+        root.GetComponentsInChildren<Button>().Single(b=>b.name=="Splash continue").onClick.Invoke();yield return null;
         Assert.IsTrue(root.GetComponentsInChildren<Button>().Any(x=>x.GetComponentInChildren<Text>().text=="새로 시작"));
         // A distinct test save location is used by persistence tests; avoid writing a user's slot here.
         app.BeginNew(321);yield return null;

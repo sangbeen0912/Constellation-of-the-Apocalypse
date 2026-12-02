@@ -37,7 +37,7 @@ namespace Apocalypse
             if(label.StartsWith("entrance-")&&app.OmenVisible)
                 Check(captured.GetPixel((int)(captured.width*.77f),(int)(captured.height*.08f)).b>.15f,"Entrance skip frame is visible in actual pixels: "+label);
             // Exercise every screen, but persist only a small current showcase instead of dozens of near-duplicates.
-            bool keep=label=="shelter"||label=="entrance-olympus"||label=="entrance-cosmos"||label=="entrance-avalon"||label=="entrance-historical"||label=="entrance-proclamation"||label=="entrance-story"||label=="emergency-commands";
+            bool keep=label=="title-splash"||label=="title-menu-new"||label=="title-menu-continue"||label=="shelter"||label=="entrance-olympus"||label=="entrance-cosmos"||label=="entrance-avalon"||label=="entrance-historical"||label=="entrance-proclamation"||label=="entrance-story"||label=="emergency-commands";
             if(keep)File.WriteAllBytes(Path.Combine(output,(++screenshot).ToString("00")+"-"+label+".png"),captured.EncodeToPNG());
             Destroy(captured);yield return null;yield return null;
         }
@@ -124,10 +124,17 @@ namespace Apocalypse
             app=GetComponent<GameApp>();var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-qa-output");
             output=at>=0?args[at+1]:Application.temporaryCachePath;Directory.CreateDirectory(output);Application.logMessageReceived+=OnLog;
             while(!UnityEngine.Rendering.SplashScreen.isFinished)yield return null;
-            app.enabled=false;yield return Frame();yield return Capture("title");
+            app.enabled=false;yield return Frame();yield return Capture("title-splash");
+            ClickButton(app.GetComponentsInChildren<Button>().Single(b=>b.name=="Splash continue"));yield return Frame();
+            Check(app.Game==null&&!app.Saves.Exists&&app.GetComponentsInChildren<Button>().Single().name=="Button 새로 시작","Splash opens first-time menu without writing a save");
+            yield return Capture("title-menu-new");
             Click("새로 시작");yield return Frame();yield return Capture("reset-warning");Click("취소");yield return Frame();
             Click("새로 시작");yield return Frame();Click("모두 초기화하고 시작");yield return Frame();
             Check(app.Game.S.phase==Phase.Morning&&app.Game.S.avatar!=null&&app.Game.S.candidates.Count==0,"Automatic one human start");
+            string run=app.Game.S.runId;Click("타이틀");yield return Frame();
+            Check(app.GetComponentsInChildren<Button>().Length==2,"Saved menu exposes only Continue and New Game");
+            yield return Capture("title-menu-continue");
+            Click("이어하기");yield return Frame();Check(app.Game.S.runId==run,"Continue loads the same run from the updated menu");
             yield return Capture("shelter");
             app.Game.S.phase=Phase.Running;app.Game.S.scheduledConstellation="sejong";app.Game.S.omenShownDay=0;app.Render();yield return Frame();
             Check(!app.OmenVisible,"Scheduled constellation has no morning forewarning");
@@ -232,7 +239,7 @@ namespace Apocalypse
             }
             Check(app.Game.S.phase==Phase.Victory,"Natural campaign victory");app.Game.InteractiveCombat=true;app.Render();yield return Frame();yield return Capture("campaign-victory");
             Check(app.Saves.Write(app.Game.S)&&app.LoadGame(),"Final save reload");yield return Frame();
-            string report="result=PASS\nversion=Constellation Entrance 2026-12-01\napproved-events=174; supplemental-rift=4; residence-divine=3\nrelics=10; constellations=20\nactual-pointer-clicks=PASS\nentrance/crest/proclamation/skip-pixels/reload=PASS\ntransit/reroll/free-return=PASS\nlive-animation/command/skip/reload/gluttony=PASS\ncampaign-seed="+seed+"; days="+app.Game.S.day+"; steps="+steps+"\nsave="+app.Saves.PathName;
+            string report="result=PASS\nversion=Title UI 2026-12-02\napproved-events=174; supplemental-rift=4; residence-divine=3\nrelics=10; constellations=20\nactual-pointer-clicks=PASS\ntitle-splash/new-game/continue=PASS\nentrance/crest/proclamation/skip-pixels/reload=PASS\ntransit/reroll/free-return=PASS\nlive-animation/command/skip/reload/gluttony=PASS\ncampaign-seed="+seed+"; days="+app.Game.S.day+"; steps="+steps+"\nsave="+app.Saves.PathName;
             File.WriteAllText(Path.Combine(output,"player-smoke.txt"),report);Debug.Log("APOCALYPSE_PLAYER_SMOKE_PASS");Application.Quit(0);
         }
         void OnDestroy(){Application.logMessageReceived-=OnLog;}
